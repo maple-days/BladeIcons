@@ -59,7 +59,7 @@ public class CommandBladeIcons extends CommandBase {
                     + "\u00a77  实际绘制: \u00a7f" + BladeIconRenderer.iconDraws
                     + "\u00a77  加载失败: \u00a7f" + BladeIconRenderer.loadFails + "\n"
                     + "\u00a77  策略: \u00a7f" + BladeIconConfig.policy
-                    + "\u00a77  JEI 括号: \u00a7f" + RenderContext.jeiBrackets
+                    + "\u00a77  JEI 列表命中: \u00a7f" + RenderContext.jeiListHits
                     + "\u00a77  创造/ JEI/ 旧行为: \u00a7f" + RenderContext.subCreative
                     + "/" + RenderContext.subJei + "/" + RenderContext.subAllGui
                     + "\u00a77  回退模型: \u00a7f" + RenderContext.fallback + "\n"

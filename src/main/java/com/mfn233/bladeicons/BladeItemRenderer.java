@@ -40,6 +40,9 @@ public class BladeItemRenderer extends TileEntityItemStackRenderer {
             RenderContext.fallback++;
             return false;
         }
+        if (!(mc.currentScreen instanceof net.minecraft.client.gui.inventory.GuiContainerCreative)) {
+            RenderContext.jeiListHits++;
+        }
         boolean ok = BladeIconRenderer.tryDrawIcon(stack, 0, 0);
         if (ok) {
             if (RenderPolicy.ALL_GUI.equals(BladeIconConfig.policy)) {
