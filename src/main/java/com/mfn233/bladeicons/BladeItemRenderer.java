@@ -6,7 +6,7 @@ import net.minecraft.item.ItemStack;
 
 /**
  * 包住拔刀剑原有的 TileEntityItemStackRenderer：
- * 在物品界面（有 GUI 打开）时改画烘焙图标，其它场合原样委托。
+ * 只在创造模式物品栏与 JEI/HEI 面板里改画烘焙图标，其它场合原样委托（见 RenderPolicy）。
  */
 public class BladeItemRenderer extends TileEntityItemStackRenderer {
 
@@ -34,12 +34,22 @@ public class BladeItemRenderer extends TileEntityItemStackRenderer {
         if (BladeIconBaker.isBaking()) {
             return false;
         }
-        // 只在物品界面里替换；世界中的掉落物、展示框仍然用 3D 模型
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.currentScreen == null) {
+        BladeIconRenderer.guiCalls++;
+        if (!RenderPolicy.shouldSubstitute(mc, stack)) {
+            RenderContext.fallback++;
             return false;
         }
-        BladeIconRenderer.guiCalls++;
-        return BladeIconRenderer.tryDrawIcon(stack, 0, 0);
+        boolean ok = BladeIconRenderer.tryDrawIcon(stack, 0, 0);
+        if (ok) {
+            if (RenderPolicy.ALL_GUI.equals(BladeIconConfig.policy)) {
+                RenderContext.subAllGui++;
+            } else if (mc.currentScreen instanceof net.minecraft.client.gui.inventory.GuiContainerCreative) {
+                RenderContext.subCreative++;
+            } else {
+                RenderContext.subJei++;
+            }
+        }
+        return ok;
     }
 }

@@ -29,5 +29,6 @@ public class BladeIcons {
         ClientCommandHandler.instance.registerCommand(new CommandBladeIcons());
         BladeItemRendererInstaller.install();
         MinecraftForge.EVENT_BUS.register(BladeIconBaker.class);
+        MinecraftForge.EVENT_BUS.register(RenderContextHandler.class);
     }
 }

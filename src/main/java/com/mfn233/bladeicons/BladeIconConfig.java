@@ -10,6 +10,10 @@ public final class BladeIconConfig {
     /** 自动补缺：发现没有图标的刀就排进队列 */
     public static boolean autoBake = true;
     public static int size = 128;
+    /** 替换策略：CREATIVE_AND_JEI（默认）/ CREATIVE_ONLY / ALL_GUI */
+    public static String policy = "CREATIVE_AND_JEI";
+    /** 破损的刀是否强制用模型 */
+    public static boolean skipDamaged = false;
     public static boolean debug = false;
 
     /** 注册名路径里包含这些词就不当作刀（刀魂、材料等）；可在配置里改 */
@@ -42,6 +46,12 @@ public final class BladeIconConfig {
                 "是否在物品界面用烘焙图标替代 3D 模型");
         autoBake = cfg.getBoolean("autoBake", "general", true,
                 "自动补缺：缺少图标的刀会被排队烘焙（每帧 1 张）");
+        policy = cfg.getString("policy", "general", "CREATIVE_AND_JEI",
+                "替换策略：CREATIVE_AND_JEI = 只在创造物品栏与 JEI 用图标；"
+                        + "CREATIVE_ONLY = 仅创造物品栏；ALL_GUI = 任何界面（旧行为）",
+                new String[]{"CREATIVE_AND_JEI", "CREATIVE_ONLY", "ALL_GUI"});
+        skipDamaged = cfg.getBoolean("skipDamaged", "general", false,
+                "破损的刀（耐久不满）是否强制显示模型");
         size = cfg.getInt("size", "general", 128, 32, 512,
                 "图标边长（像素）；需要重新烘焙才生效");
         debug = cfg.getBoolean("debug", "general", false,
