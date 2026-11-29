@@ -37,6 +37,11 @@
 
 默认策略下：
 
+> **JEI 配方页里的物品用 3D 模型**，只有「物品列表」用图标。
+> 这两条在 JEI 里是两套代码（`gui.overlay` vs `gui.recipes`），下面「实现说明」会讲怎么区分。
+
+
+
 - 创造模式那一栏不卡了
 - JEI 里翻拔刀剑列表不卡了（这是最卡的地方）
 - 生存物品栏、工作台、箱子照常显示模型，能看耐久与断刀状态
@@ -141,17 +146,25 @@ item.setTileEntityItemStackRenderer(new BladeItemRenderer(old));
 
 `BladeItemRenderer` 决定贴图还是交回 delegate，判定逻辑集中在 `RenderPolicy`。
 
-**怎么知道"现在是 JEI 在画"。** HEI 的面板画在 `GuiScreenEvent.DrawScreenEvent.Post`（默认优先级）与 `GuiContainerEvent.DrawForeground` 里。我们在同一事件上挂两个处理器：
+**怎么知道「现在是 JEI 在画」。** 这一块先后试过三种做法，前两种都不行：
+
+| 做法 | 结果 |
+|---|---|
+| 看「有没有打开界面」 | 生存物品栏、手持、人物模型全被替换 |
+| 看「容器槽位画完了没有」 | JEI 列表与配方页**都在槽位之后画**，时间上分不开 |
+| **看调用栈（当前实现）** | 精确区分 |
+
+现在按调用者判断：
 
 ```java
-@SubscribeEvent(priority = EventPriority.HIGHEST)  // 比 JEI 早
-public static void enter(...) { RenderContext.inJei = true; }
-
-@SubscribeEvent(priority = EventPriority.LOWEST)   // 比 JEI 晚
-public static void exit(...) { RenderContext.inJei = false; }
+StackTraceElement[] stack = Thread.currentThread().getStackTrace();
+for (前 40 帧) {
+    if (类名以 "mezz.jei.gui.overlay." 开头)  return true;   // 物品列表 → 图标
+    if (类名以 "mezz.jei.gui.recipes." 开头)  return false;  // 配方页 → 模型
+}
 ```
 
-Forge 按 `HIGHEST → … → LOWEST` 执行，中间正好罩住 JEI 的绘制窗口。**不需要 Mixin，也不需要 JEI 的 API。**
+HEI 的类名刚好按包分开了这两条路径，这是它自己结构给的便利。代价是每次物品绘制要取一次栈（约 5–20 µs）。
 
 **不能用 `glBegin`。** 这套渲染栈（Nothirium / RenderLib）运行在 OpenGL Core Profile，`glBegin` 属于废弃 API，**调用不报错但什么都不画**。图标用私有 `BufferBuilder` + `WorldVertexBufferUploader` 绘制；也不能复用 `Tessellator.getInstance()`，原版 `RenderItem` 正在使用它。
 
